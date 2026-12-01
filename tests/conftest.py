@@ -2,6 +2,7 @@ from threading import Thread
 
 import pytest
 import requests
+from api_client import ApiClient
 
 from qa_demo_api.server import create_server
 
@@ -19,3 +20,8 @@ def api_url():
         server.shutdown()
         thread.join(timeout=2)
         server.server_close()
+
+
+@pytest.fixture
+def api_client(api_url):
+    return ApiClient(api_url)

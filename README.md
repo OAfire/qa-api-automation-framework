@@ -14,7 +14,7 @@ ruff check .
 python -m pytest -q --alluredir=allure-results
 ```
 
-Each test starts a fresh local HTTP server on a free port. Requests are real HTTP calls. Tests assert status codes, JSON bodies, and a response header. `allure-results/` contains raw data for the optional Allure CLI (`allure serve allure-results`).
+Each test starts a fresh local HTTP server on a free port. Requests are real HTTP calls. A shared API client keeps request setup and timeouts consistent across the suite. Tests assert status codes, JSON bodies, response headers, and the structure and types of successful order responses: a non-empty string ID, a non-empty string item name, and a positive integer quantity. `allure-results/` contains raw data for the optional Allure CLI (`allure serve allure-results`).
 
 To explore the API manually, run `python -m qa_demo_api` and send requests to `http://127.0.0.1:8000`. Stop the server with Ctrl+C.
 
@@ -26,6 +26,11 @@ To explore the API manually, run `python -m qa_demo_api` and send requests to `h
 - Reuse an order for a retry with the same idempotency key.
 - Treat a new key as a new purchase and reject key reuse with a different payload.
 - Verify concurrent retries with one key create exactly one order.
+- Verify successful order payload fields and data types.
+
+## Current limits
+
+Network failures, database persistence, authentication, and external-service integration are not covered yet. The API is in-memory and is intended as a repeatable local testing target. Dropped connections and database-backed behavior can be added in later stages.
 
 ## API contract
 

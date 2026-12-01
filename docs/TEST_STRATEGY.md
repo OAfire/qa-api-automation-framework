@@ -6,7 +6,7 @@ The system under test is the included in-memory order API. The suite sends real 
 
 | Area | Expected result | Automated check |
 | --- | --- | --- |
-| Create order | `201` with ID and submitted fields | `test_create_then_get_order` |
+| Create order | `201` with a string ID, string item name, positive integer quantity, and submitted fields | `test_create_then_get_order` |
 | Read order | `200` with the same order | `test_create_then_get_order` |
 | Invalid payload | `422` with error code | `test_invalid_order_returns_422` |
 | Malformed JSON | `400` with error code | `test_malformed_json_returns_400` |
@@ -19,6 +19,8 @@ The system under test is the included in-memory order API. The suite sends real 
 ## Design choices
 
 - Assert the response body as well as status; a successful HTTP status alone does not establish correct behavior.
+- Use one `ApiClient` implementation for GET and POST setup, headers, base URL, and timeouts.
+- Validate successful order payloads with `assert_order`: exact fields, non-empty string ID, non-empty string item, and positive integer quantity.
 - Parameterize invalid bodies so each boundary case is reported separately.
 - Give every network call a timeout, and close the test server after each case.
 - Use a unique idempotency key per test. A new customer purchase uses a new key.
@@ -26,4 +28,4 @@ The system under test is the included in-memory order API. The suite sends real 
 
 ## Limits and next steps
 
-The API stores data in memory and has no authentication or database. It is an intentionally controlled learning target. Future iterations can add contract schema validation, persistent storage, fault injection, and tests for retries after dropped connections. Those scenarios are not claimed as covered here.
+The API stores data in memory and has no authentication or database. It is an intentionally controlled learning target. Network-failure injection, dropped-connection retries, persistent database storage, authentication, and external-service integration are not currently covered. Contract field and type assertions are included; future work can add a formal schema and database-backed scenarios.
